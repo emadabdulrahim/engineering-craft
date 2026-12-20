@@ -7,7 +7,7 @@ import unittest
 
 
 PROJECT = Path(__file__).resolve().parents[1]
-DESTINATIONS = (".claude/skills", ".agents/skills")
+DESTINATIONS = (".claude/skills", ".agents/skills", ".gemini/config/skills")
 
 
 class InstallTests(unittest.TestCase):
@@ -60,7 +60,7 @@ class InstallTests(unittest.TestCase):
         self.run_installer()
         self.assert_installed()
         self.assertEqual(
-            {entry.name for entry in self.home.iterdir()}, {".claude", ".agents"}
+            {entry.name for entry in self.home.iterdir()}, {".claude", ".agents", ".gemini"}
         )
 
     def test_repeated_install_leaves_correct_links_unchanged(self):
@@ -127,7 +127,7 @@ class InstallTests(unittest.TestCase):
                     self.assertEqual(conflict.readlink(), foreign)
 
     def test_non_directory_destination_or_parent_fails_before_install(self):
-        for path in (".agents", ".agents/skills"):
+        for path in (".agents", ".agents/skills", ".gemini", ".gemini/config"):
             with self.subTest(path=path):
                 home = self.make_home("blocked-" + path.replace("/", "-"))
                 blocker = home / path

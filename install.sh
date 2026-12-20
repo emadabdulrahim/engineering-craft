@@ -23,7 +23,7 @@ if [[ "${HOME:-}" != /* || ! -d "$HOME" ]]; then
 fi
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-destinations=("$HOME/.claude/skills" "$HOME/.agents/skills")
+destinations=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills")
 shopt -s nullglob
 
 if [[ "$mode" == uninstall ]]; then
@@ -46,11 +46,13 @@ fi
 
 conflicts=0
 for destination in "${destinations[@]}"; do
-  for directory in "${destination%/*}" "$destination"; do
+  directory=$destination
+  while [[ "$directory" != "$HOME" ]]; do
     if [[ ( -e "$directory" || -L "$directory" ) && ! -d "$directory" ]]; then
       printf 'Conflict: %s is not a directory.\n' "$directory" >&2
       conflicts=1
     fi
+    directory=${directory%/*}
   done
   for file in "${files[@]}"; do
     source=${file%/SKILL.md}

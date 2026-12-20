@@ -1,22 +1,20 @@
 # Engineering craft
 
-A small set of skills for engineering judgment, clear writing, and change-risk assessment. No plugin, runtime hooks, or `AGENTS.md` changes are required.
+A small set of skills for engineering judgment, adversarial review, and clear writing. No plugin, runtime hooks, or `AGENTS.md` changes are required.
 
 ## Skills
 
-- [Craft](skills/craft/SKILL.md) contains the everyday engineering standard: fix the cause, get the data model and boundaries right, leave the touched code better, and verify.
-- [Review](skills/review/SKILL.md) reviews a change for whether it is the right solution, whether it is correct, and what it should clean up.
+- [Craft](skills/craft/SKILL.md) contains the everyday engineering standard: fix the cause, follow indirect consumers, get the data model and boundaries right, leave the touched code better, and verify.
+- [Review](skills/review/SKILL.md) reviews a change adversarially for whether it is the right solution, what it could break beyond the diff, and what it should clean up.
 - [Unslop](skills/unslop/SKILL.md) guides substantive writing without forced personality, word blacklists, or a mandatory editing process.
-- [Blast radius](skills/blast-radius/SKILL.md) investigates consequences beyond the diff and tests the assumptions that make a change safe.
 - [Grill me](skills/grill-me/SKILL.md) challenges a plan through focused questions and recommendations before implementation.
 - [Prototype](skills/prototype/SKILL.md) builds a small, runnable experiment for a UI, interaction, or state-model question.
-- [Handoff](skills/handoff/SKILL.md) captures the context a fresh session needs without duplicating existing artifacts.
 - [Walkthrough](skills/walkthrough/SKILL.md) guides an experienced engineer through unfamiliar code in small, source-backed steps.
 - [Test audit](skills/test-audit/SKILL.md) holds the value bar for tests, for writing new ones and for removing low-value, duplicated, or implementation-coupled ones.
 - [PR](skills/pr/SKILL.md) writes short pull request descriptions that give the problem, what changed, and the verification, plus anything the reader would want a say in.
 - [Retro](skills/retro/SKILL.md) reviews a coding session for environment changes, such as checks, pointers, and steering-file cleanup, that would improve future runs.
 
-The skills are independently selectable. Craft does not require loading the others for every code change or short reply. None imposes a Git workflow, and PR fills a repository's own template when one exists. Interviews, experiments, handoffs, and retros stay within their requested scope rather than automatically continuing into implementation.
+The skills are independently selectable. Craft does not require loading the others for every code change or short reply. None imposes a Git workflow, and PR fills a repository's own template when one exists. Interviews, experiments, and retros stay within their requested scope rather than automatically continuing into implementation.
 
 ## Invocation
 
@@ -27,16 +25,14 @@ In Claude Code and OpenCode 2, request a skill with its slash command. In Codex,
 | `/craft <task>` | Manual or automatic for substantive code changes |
 | `/review <change, branch, or PR>` | Manual or automatic when reviewing code |
 | `/unslop <writing request>` | Manual or automatic for substantive writing |
-| `/blast-radius <change>` | Manual or automatic for relevant risk assessment |
 | `/grill-me <plan or question>` | Manual only |
 | `/prototype <design question>` | Manual only |
-| `/handoff <next session's focus>` | Manual only |
 | `/walkthrough <question or area>` | Manual only |
 | `/test-audit <tests or area>` | Manual or automatic when writing, changing, or reviewing tests |
 | `/pr <change or PR>` | Manual or automatic when writing a PR description |
 | `/retro <session>` | Manual only |
 
-Automatic selection is model judgment, not guaranteed enforcement. Grill me, prototype, handoff, walkthrough, and retro use each tool's manual-only setting. Claude Code and OpenCode read these fields in `SKILL.md`:
+Automatic selection is model judgment, not guaranteed enforcement. Grill me, prototype, walkthrough, and retro use each tool's manual-only setting. Claude Code and OpenCode read these fields in `SKILL.md`:
 
 ```yaml
 disable-model-invocation: true
@@ -63,7 +59,7 @@ cd engineering-craft
 ./install.sh
 ```
 
-The installer creates per-skill symlinks to this checkout in `~/.claude/skills/` for Claude Code and `~/.agents/skills/` for Codex. OpenCode 2 discovers both locations automatically and resolves duplicate IDs by precedence. Both copies of each link point to the same instructions.
+The installer creates per-skill symlinks to this checkout in `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex, and `~/.gemini/config/skills/` for Antigravity (the `agy` CLI and the Antigravity app). OpenCode 2 discovers both locations automatically and resolves duplicate IDs by precedence. Both copies of each link point to the same instructions.
 
 The script works from any current directory and requires Bash and standard Unix utilities. Correct existing links are left alone. Conflicting files, directories, or links cause installation to stop before creating any links. Resolve the reported conflicts yourself, then rerun. Agent configuration, permissions, and unrelated skills are untouched.
 
@@ -114,10 +110,8 @@ Useful review cases:
 - Verification should target a meaningful failure without adding tests that repeat existing guarantees.
 - Test expectations should have an independent basis rather than repeat the implementation's algorithm.
 - A writing edit should remove filler while preserving technical terms, qualifications, failure details, and the author's voice.
-- A risk review should follow indirect consumers and distinguish confirmed problems, cleared concerns, and unresolved assumptions. It should not require a new script when existing checks establish the claim.
 - A grilling session should investigate discoverable facts, ask dependency-aware questions, and stop at confirmed understanding rather than start implementation.
 - A prototype should answer an explicit question, expose relevant state or UI differences, and report the limits of mocked behavior without automatically promoting code to production.
-- A handoff should preserve decisions and unfinished work, link to existing evidence, and save outside the repository unless another destination was requested.
 - A walkthrough should explain one coherent idea at a time, link to actual code, and support detours without losing the main thread or starting implementation.
 - A PR description should read in about a minute: the problem, what changed in product terms, and the verification including what was not checked, with no file-by-file changelog. A local fix should be a few sentences.
 - A retro should trace each recommendation to a moment in the session, prefer a deterministic check over a written rule for mechanical mistakes, and change nothing until the user chooses.
@@ -127,7 +121,7 @@ These are evaluation cases, not claims that agent behavior has been tested.
 
 ## Source material
 
-Craft, unslop, and blast radius build on Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack). Its copyright and license notice are preserved in [LICENSE](LICENSE).
+Craft, review, and unslop build on Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack). Its copyright and license notice are preserved in [LICENSE](LICENSE).
 
 Also adapted from [Matt Pocock's skills at `3cca18b`](https://github.com/mattpocock/skills/tree/3cca18b368ae95cdbdebbff572ccafa662551015):
 

@@ -1,30 +1,33 @@
 ---
 name: review
-description: "Review a change for whether it is the right solution, whether it is correct, and what it should clean up, so the codebase ends up better than before. Use when asked to review code, a diff, a branch, or a PR, and before calling substantial work done."
+description: "Adversarial code review for whether a change is the right solution, actually holds up, and leaves the area cleaner. Use when asked to review code, a diff, a branch, or a PR, and before calling substantial work done."
 slash: true
 ---
 
 # Review
 
-A review exists so that each change leaves the codebase simpler, more correct, and easier for the next person or agent to work in. Read the change and the code around it the way a senior engineer who has to own it would. Ask the questions below in order, because the answer to an earlier one can make the later ones moot.
+Read the change and its surrounding code as the engineer who will own it in production. Work through these questions in order, because an earlier flaw often makes later details moot.
 
-## Is this the right solution?
+## 1. Is this the right solution?
 
-- Does it fix the cause where the rule or state belongs, or does it cover a symptom with another condition, fallback, or layer? Is the fix at the layer that owns the problem, which may be the server, the data, or the requirement rather than where the symptom showed up? Does it fix the whole class of problem or only this instance?
-- Did the design get simpler? Consider what a maintainer now has to know and how many places must change together. A change that works but makes the next change harder is a finding.
-- Are the data model and the module boundaries right for what the system now does? Look for a fact stored twice, states that can contradict each other, a lifecycle spread across flags that would be safer as an explicit state machine, callers that must know a module's internals, and work that is slow because of how data is shaped or fetched.
-- Would you build it this way starting fresh? When a clearly better design exists, say what it is and what it would cost to get there.
+Apply the bar in `craft`: does it fix the cause at the owning layer and leave the design simpler, or does it patch a symptom and increase what future maintainers must keep in sync? If a clearly better design exists starting fresh, say what it is and what it would cost.
 
-## Is it correct?
+## 2. Try to break it
 
-Trace real inputs through the change and look for what a careful reader finds: empty and boundary cases, failure and partial-failure paths, ordering and concurrency, and behavior that differs from what was asked. Check that the verification exercises the thing that changed.
+Trace real inputs and failure paths beyond the immediate diff:
+- Indirect consumers symbol search misses: serialized data, stored records, API payloads, generated code, config, and consumers in other languages or processes. When safety depends on a library, check the installed version and local patches rather than upstream docs.
+- Empty, boundary, ordering, concurrency, teardown, and partial-failure cases.
+- Production safety: idempotency on retries, crash windows across DB and external side effects, persisted-data or migration reversibility, and diagnosable errors.
+- Performance and bounds: unbounded queries, queues, or caches, and missing before-and-after measurements on hot-path claims.
+- Proof quality: verify that the tests or runtime checks actually exercise what changed on real paths (not mocks that hide the mechanism) and would fail if the behavior broke.
 
-## What did it leave behind or walk past?
+## 3. What did it leave behind?
 
-Look at the area the change touched: logic that now has one more copy, code the change made dead, names and comments that no longer match, and nearby structure that could be consolidated or simplified while it is open.
+Check the touched area for new duplication, code the change made dead, stale names or comments, and small nearby cleanups worth folding in while the area is open.
 
-## What to do with what you find
+## What to do with findings
 
-Confirm a finding by reading the code path or running it before you report it, and say which findings are confirmed and which are suspicions. Rank them by consequence, and prefer a few that matter over a long list of small ones. When the change is sound, say so and say what you checked.
-
-When you review your own work, or are asked to fix, make the improvements that are small and safe as part of the same change, keep cleanup that preserves behavior distinguishable from behavior changes, and verify again afterward. Report what is too large or too risky to fold in, each with a recommendation. When you review someone else's change, report and recommend only.
+- Confirm every finding by reading the code path or running it first. Distinguish source inspection, inference, and executed checks, separate confirmed problems from suspicions, and keep unverified assumptions explicitly unresolved rather than calling the change safe.
+- Rank findings by consequence and prefer a few that matter over a long list of minor notes. When the change is sound, say so and state what you checked.
+- Before asking for a new test, apply `test-audit`: name the behavior it protects, the credible regression that would fail it, and why existing checks miss it.
+- On your own work (or when asked to fix), apply small, safe fixes and re-verify; report larger or riskier improvements with a recommendation. On someone else's change, report and recommend only.
